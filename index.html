@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6f8" />
+  <meta name="description" content="AuditConnect — SHA-256 bütünlük doğrulamalı, tarayıcıdan tarayıcıya güvenli denetim dosyası iletim portalı." />
+  <title>AuditConnect — Secure Audit Evidence Exchange</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">AC</div>
+        <div>
+          <div class="brand-name">AuditConnect</div>
+          <div class="brand-sub">Secure Audit Evidence Exchange</div>
+        </div>
+      </div>
+      <div class="connection-badge" aria-live="polite">
+        <span id="connectionDot" class="dot"></span>
+        <span id="connectionText">Peer ağına bağlanıyor…</span>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">AuditConnect / Dosya teslimi</div>
+        <h1>Denetim dosyası aktarımı</h1>
+        <p>
+          Alıcı oturum kimliğini kullanarak dosyaları doğrudan iletin. Alıcı transferi onaylar; tamamlanan dosyalar SHA‑256 ile bütünlük kontrolünden geçirilir.
+        </p>
+      </div>
+      <div class="feature-stack">
+        <div class="feature-pill">
+          <div class="feature-icon">↔</div>
+          <div><strong>Doğrudan aktarım</strong><span>Dosya içeriği uygulama sunucusuna yüklenmeden tarayıcılar arasında iletilir.</span></div>
+        </div>
+        <div class="feature-pill">
+          <div class="feature-icon">✓</div>
+          <div><strong>Bütünlük doğrulaması</strong><span>Gönderici ve alıcı aynı SHA‑256 özetini doğrular.</span></div>
+        </div>
+        <div class="feature-pill">
+          <div class="feature-icon">▤</div>
+          <div><strong>Teslim makbuzu</strong><span>Referans, zaman, eş kimlikleri ve dosya hash’leri JSON olarak dışa aktarılır.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="section-kicker">Alıcı</div>
+            <h2>Alıcı oturumunuz</h2>
+          </div>
+        </div>
+        <div class="sub">Size dosya gönderecek kişiye bu oturum kimliğini veya davet bağlantısını iletin.</div>
+
+        <div class="id-box">
+          <span id="my-id">Yükleniyor…</span>
+          <button class="icon-btn" id="copyIdBtn" type="button">ID’yi kopyala</button>
+        </div>
+        <div class="mini-actions">
+          <button class="ghost-btn" id="copyInviteBtn" type="button">Davet bağlantısını kopyala</button>
+          <button class="ghost-btn" id="newSessionBtn" type="button">Yeni oturum</button>
+        </div>
+
+        <div class="security-note">
+          <strong>Önemli:</strong> SHA‑256 dosya bütünlüğünü doğrular; tek başına gönderen kişinin kimliğini veya belgenin hukuki delil niteliğini kanıtlamaz.
+        </div>
+
+        <label>Alınan ve doğrulanan dosyalar</label>
+        <div class="sub">Başarılı doğrulama sonrası dosyalar aşağıdaki listede indirmeye açılır.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="section-kicker">Gönderici</div>
+            <h2>Dosya gönder</h2>
+          </div>
+        </div>
+        <div class="sub">Alıcının oturum kimliğini girin, denetim referansını ekleyin ve dosyaları seçin.</div>
+
+        <label for="target-id">Alıcı oturum ID</label>
+        <input class="input" id="target-id" type="text" autocomplete="off" spellcheck="false" placeholder="Örn. 7e3b..." />
+
+        <div class="inline-fields">
+          <div>
+            <label for="audit-ref">Denetim / talep referansı</label>
+            <input class="input" id="audit-ref" type="text" maxlength="120" placeholder="Örn. DEN-2026-0142" />
+          </div>
+          <div>
+            <label for="sender-label">Gönderici etiketi</label>
+            <input class="input" id="sender-label" type="text" maxlength="120" placeholder="Örn. Finans Ekibi" />
+          </div>
+        </div>
+
+        <label for="transfer-note">Açıklama <span style="color:var(--muted);font-weight:600">(isteğe bağlı)</span></label>
+        <textarea class="textarea" id="transfer-note" maxlength="500" placeholder="Dosyaların hangi denetim talebine yanıt olduğunu kısaca belirtin."></textarea>
+
+        <label>Dosyalar</label>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="file-input" multiple />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"/>
+          </svg>
+          <strong>Dosyaları seçin veya buraya sürükleyin</strong>
+          <span>Birden fazla dosya seçebilirsiniz.</span>
+        </div>
+        <div id="file-list" class="file-list"></div>
+
+        <button id="sendBtn" class="primary-btn" type="button">Teslim isteği gönder</button>
+      </div>
+    </section>
+
+    <section class="card status-card" aria-live="polite">
+      <div class="status-line">
+        <div>
+          <div class="section-kicker">Durum</div>
+          <div id="status">Hazır</div>
+          <div id="statusDetail">Alıcı ID’si ve dosya seçerek başlayabilirsiniz.</div>
+        </div>
+        <strong id="progressText" class="status-percent">0%</strong>
+      </div>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-meta"><span id="progressFile">—</span><span id="progressBytes">—</span></div>
+    </section>
+
+    <section class="card received-card" id="receivedCard">
+      <div class="section-kicker">Alınan dosyalar</div>
+      <h2>Doğrulanmış dosyalar</h2>
+      <div class="sub">SHA‑256 doğrulaması başarılı olan dosyalar.</div>
+      <div id="received-list" class="received-list"></div>
+    </section>
+
+    <section class="card receipt-card" id="receiptCard">
+      <div class="section-kicker">Kayıt</div>
+      <h2>Son teslim makbuzu</h2>
+      <div class="sub">Bu makbuz işlem özetini ve dosya hash’lerini içerir. Tarayıcı kapatıldığında uygulama içindeki kayıtlar kalıcı olarak saklanmaz.</div>
+      <div class="receipt-grid">
+        <div class="receipt-stat"><span>Transfer ID</span><strong id="receiptTransferId">—</strong></div>
+        <div class="receipt-stat"><span>Rol</span><strong id="receiptRole">—</strong></div>
+        <div class="receipt-stat"><span>Referans</span><strong id="receiptAuditRef">—</strong></div>
+        <div class="receipt-stat"><span>Dosya sayısı</span><strong id="receiptFileCount">—</strong></div>
+      </div>
+      <div class="receipt-actions">
+        <button id="downloadReceiptBtn" class="secondary-btn" type="button">Makbuzu JSON indir</button>
+        <button id="copyReceiptHashBtn" class="secondary-btn" type="button">Makbuz hash’ini kopyala</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div><strong>AuditConnect</strong> statik olarak GitHub Pages üzerinde çalışabilir. HTTPS, Web Crypto ve WebRTC için gereklidir.</div>
+      <div>Dosya aktarımı P2P’dir; eş bulma / sinyalleşme için PeerJS altyapısı kullanılır.</div>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="requestTitle">
+    <div class="modal">
+      <div class="section-kicker">Gelen istek</div>
+      <h3 id="requestTitle">Dosya transferi onayı</h3>
+      <p id="requestText"></p>
+      <div class="request-meta">
+        <div><span>Denetim referansı</span><strong id="requestAuditRef">—</strong></div>
+        <div><span>Gönderici etiketi</span><strong id="requestSenderLabel">—</strong></div>
+      </div>
+      <div id="requestNoteWrap" style="display:none;margin-top:8px;padding:11px;border:1px solid var(--border);border-radius:12px;background:var(--surface-muted)">
+        <span style="display:block;color:var(--muted);font-size:10px">Açıklama</span>
+        <div id="requestNote" style="margin-top:5px;font-size:12px;line-height:1.55"></div>
+      </div>
+      <div id="requestFiles" class="request-files"></div>
+      <div class="modal-actions">
+        <button id="rejectBtn" class="danger-btn" type="button">Reddet</button>
+        <button id="acceptBtn" class="accept-btn" type="button">Kabul et ve al</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
